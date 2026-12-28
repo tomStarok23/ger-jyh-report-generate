@@ -3,810 +3,866 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ger-Jyh Senior High - Student Progress Report Generator (No HW)</title>
+  <title>Ger-Jyh Senior High - Progress Report Generator</title>
+  <!-- Tailwind CSS for clean, responsive UI controls -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
-    :root {
-      --navy: #1b365d;
-      --blue: #2b6cb0;
-      --light-blue: #ebf4ff;
-      --green: #2f855a;
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --border: #d9e2ec;
-      --text: #1f2933;
-      --muted: #52606d;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    /* Base typography */
     body {
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
     }
 
-    .controls {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-    }
-
-    .controls-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .toolbar-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .toolbar-top h1 {
-      font-size: 18px;
-      color: var(--navy);
-    }
-
-    .meta-inputs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
-    .field-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--navy);
-    }
-
-    .field-group input[type="text"],
-    .field-group select {
-      padding: 6px 10px;
-      border: 1px solid #cbd2d9;
-      border-radius: 4px;
-      font-size: 13px;
-      font-family: inherit;
-    }
-
-    .toggle-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button {
-      border: none;
-      border-radius: 5px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s;
-    }
-    button:hover { opacity: 0.9; }
-    .btn-primary { background: var(--navy); color: #fff; }
-    .btn-secondary { background: #e2e8f0; color: var(--text); }
-    .btn-print { background: var(--green); color: #fff; }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .tab-btn {
-      background: #e2e8f0;
-      color: var(--text);
-      padding: 6px 14px;
-      border-radius: 5px 5px 0 0;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .tab-btn.active {
-      background: var(--blue);
-      color: #fff;
-    }
-
-    textarea.paste-box {
-      width: 100%;
-      height: 110px;
-      padding: 10px;
-      border: 1px solid #cbd2d9;
-      border-radius: 0 6px 6px 6px;
-      font-family: Consolas, monospace;
-      font-size: 12px;
-      resize: vertical;
-    }
-
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    #reports-container {
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 24px;
-    }
-
+    /* Exact A4 Portrait Report Card Styling (Screen Preview) */
     .report-page {
       width: 210mm;
-      min-height: 297mm;
+      height: 297mm;
       background: #ffffff;
-      padding: 14mm 16mm;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+      margin: 0 auto 24px auto;
+      padding: 12mm 13mm 11mm 13mm;
+      box-sizing: border-box;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      border-radius: 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      page-break-after: always;
-      break-after: page;
+      position: relative;
+      overflow: hidden;
     }
 
-    .report-page:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-
-    .report-header {
-      border-bottom: 3px solid var(--navy);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-    }
-
-    .school-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: 0.3px;
-    }
-
-    .school-subtitle {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .report-meta {
-      text-align: right;
-      font-size: 12px;
-      color: var(--text);
-    }
-
-    .student-banner {
-      background: var(--light-blue);
-      border-left: 5px solid var(--blue);
-      padding: 10px 14px;
-      border-radius: 4px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .student-banner .name {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--navy);
-    }
-
-    .student-banner .info {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .kpi-card {
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--navy);
-      border-radius: 6px;
-      padding: 10px 8px;
-      text-align: center;
-      background: #fafcff;
-    }
-
-    .kpi-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      margin-bottom: 4px;
-    }
-
-    .kpi-value {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-
-    .kpi-sub {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .chart-box {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
-      background: #fff;
-    }
-
-    .chart-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--navy);
-      margin-bottom: 6px;
-    }
-
-    .summary-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      margin-bottom: 16px;
-    }
-
-    .summary-table th,
-    .summary-table td {
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      text-align: center;
-    }
-
-    .summary-table th {
-      background: var(--navy);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .summary-table tr:nth-child(even) td {
-      background: #f8fafc;
-    }
-
-    .feedback-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .feedback-box {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
-    }
-
-    .feedback-box h4 {
-      font-size: 12px;
-      color: var(--navy);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
+    /* Subtle hover affordance on editable feedback boxes */
     .feedback-editable {
-      min-height: 54px;
-      font-size: 12px;
-      color: var(--text);
       outline: none;
-      white-space: pre-wrap;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .feedback-editable:hover {
+      background-color: #f8fafc;
+    }
+    .feedback-editable:focus {
+      background-color: #eff6ff;
+      box-shadow: inset 0 0 0 1.5px #1e3a5f;
     }
 
-    /* Bottom Footer matching screenshot */
-    .report-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 18px;
-      margin-top: 10px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-      align-items: end;
-    }
-
-    .footer-col {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .footer-top-text {
-      min-height: 22px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-      padding-bottom: 4px;
-    }
-
-    .footer-line {
-      border-bottom: 1.5px solid #334e68;
-      margin-bottom: 5px;
-    }
-
-    .footer-label {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
+    /* Print Styles: Exact A4 output, hide all UI chrome */
     @page {
       size: A4 portrait;
       margin: 0;
     }
 
     @media print {
-      body { background: #fff; }
-      .controls { display: none !important; }
-      #reports-container { padding: 0; gap: 0; }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #reportsContainer {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
       .report-page {
-        box-shadow: none;
-        width: 210mm;
-        height: 297mm;
-        padding: 12mm 14mm;
+        width: 210mm !important;
+        height: 296.5mm !important;
+        margin: 0 !important;
+        padding: 11mm 13mm 10mm 13mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .report-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    /* Responsive scaling for smaller screens while preserving A4 proportions */
+    @media screen and (max-width: 840px) {
+      .report-preview-scroll {
+        overflow-x: auto;
+        padding: 0 12px 24px 12px;
+      }
+      .report-page {
+        margin: 0 0 20px 0;
       }
     }
   </style>
 </head>
 <body>
 
-<div class="controls">
-  <div class="controls-inner">
-    <div class="toolbar-top">
-      <h1>Ger-Jyh Senior High — Progress Report Generator (No HW)</h1>
-      <div class="btn-row">
-        <button class="btn-secondary" onclick="loadSampleData()">Load Sample Data</button>
-        <button class="btn-secondary" onclick="clearAll()">Clear All</button>
-        <button class="btn-primary" onclick="generateReports()">Generate Reports</button>
-        <button class="btn-print" onclick="window.print()">Print / Save All as PDF</button>
+  <!-- ===================== CONTROL PANEL (HIDDEN WHEN PRINTING) ===================== -->
+  <div class="no-print max-w-6xl mx-auto px-4 pt-6 pb-4">
+    <!-- App Header Banner -->
+    <div class="bg-[#1e3a5f] text-white rounded-2xl p-5 sm:p-6 shadow-md mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-blue-200">Ger-Jyh Senior High • English Department</p>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">Progress Report Generator</h1>
+        <p class="text-sm text-blue-100 mt-1">Paste Google Sheets rows (<code class="bg-white/15 px-1.5 py-0.5 rounded text-xs">A3:T29</code>) across months and print crisp one-page A4 PDF reports.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="loadSampleBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition cursor-pointer">
+          Load Sample Data
+        </button>
+        <button id="printBtn" type="button" class="px-5 py-2.5 rounded-xl bg-white text-[#1e3a5f] hover:bg-blue-50 text-sm font-bold shadow-sm transition cursor-pointer flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Print / Save All as PDF
+        </button>
       </div>
     </div>
 
-    <div class="meta-inputs">
-      <div class="field-group">
-        <label for="teacherName">Teacher Name:</label>
-        <input type="text" id="teacherName" placeholder="e.g., Thomas S. Starok" oninput="generateReports()" />
+    <!-- 1. Header Settings Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">1. Report Header Settings</h2>
+        <span class="text-xs text-slate-500">Updates all reports live</span>
       </div>
-      <div class="field-group">
-        <label for="termLabel">Term / Period:</label>
-        <input type="text" id="termLabel" value="Fall Semester" oninput="generateReports()" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">School Name</label>
+          <input id="cfgSchool" type="text" value="GER-JYH SENIOR HIGH - ENGLISH DEPARTMENT"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Report Title</label>
+          <input id="cfgTitle" type="text" value="END-OF-SEMESTER PROGRESS REPORT"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+          <input id="cfgSemester" type="text" value="Fall Semester 2026"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Teacher Name</label>
+          <input id="cfgTeacher" type="text" value="Thomas S. Starok"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Date Prepared</label>
+          <input id="cfgDate" type="text" value="December 25, 2026"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]" />
+        </div>
       </div>
-      <div class="field-group">
-        <label for="datePrepared">Date Prepared:</label>
-        <input type="text" id="datePrepared" oninput="generateReports()" />
-      </div>
-      <div class="field-group">
-        <label for="classFilter">Class Filter:</label>
-        <select id="classFilter" onchange="generateReports()">
-          <option value="ALL">All Classes</option>
-        </select>
-      </div>
-      <label class="toggle-label" title="Turn ON if pasting from a 20-column sheet (A3:T) that still contains HW columns O-Q.">
-        <input type="checkbox" id="hasHwCols" onchange="generateReports()" />
-        Sheet includes HW cols (O–Q) to skip
-      </label>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-month="Sep" onclick="switchTab('Sep')">Sep</button>
-      <button class="tab-btn" data-month="Oct" onclick="switchTab('Oct')">Oct</button>
-      <button class="tab-btn" data-month="Nov" onclick="switchTab('Nov')">Nov</button>
-      <button class="tab-btn" data-month="Dec" onclick="switchTab('Dec')">Dec</button>
+    <!-- 2. Multi-Month Google Sheets Paste Area -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider">2. Paste Google Sheets Data (Columns A–T)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Copy rows directly from Sheets (e.g., <code class="bg-slate-100 px-1 rounded">A3:T29</code>). Header rows are skipped automatically. Students are matched across months by Class + Name.</p>
+        </div>
+        <button id="clearAllBtn" type="button" class="self-start sm:self-auto text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 transition cursor-pointer">
+          Clear All Data
+        </button>
+      </div>
+
+      <!-- Month Tabs -->
+      <div class="flex flex-wrap gap-2 mb-3" id="monthTabs">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Active Month Textarea -->
+      <div class="relative">
+        <textarea id="monthTextarea" rows="6"
+          placeholder="Paste tab-separated rows from Google Sheets here (Columns A through T)..."
+          class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] resize-y"></textarea>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Column order: <strong class="text-slate-700">A:</strong> Class • <strong class="text-slate-700">B:</strong> No. • <strong class="text-slate-700">C:</strong> Name • <strong class="text-slate-700">H:</strong> Quiz Avg • <strong class="text-slate-700">I:</strong> Unit Test 1 • <strong class="text-slate-700">N:</strong> CP Avg • <strong class="text-slate-700">Q:</strong> HW Avg • <strong class="text-slate-700">R:</strong> SB/WB Check 1 • <strong class="text-slate-700">S:</strong> Period Score % • <strong class="text-slate-700">T:</strong> Grade</span>
+          <span id="parseStatusMsg" class="font-semibold text-[#1e3a5f]">0 students merged</span>
+        </div>
+      </div>
     </div>
 
-    <textarea id="pasteArea" class="paste-box" placeholder="Paste rows from Google Sheets (no headers, no Row 1 banner) into the active month tab..." oninput="saveCurrentTab()"></textarea>
-    <div class="hint">
-      <strong>Tip:</strong> Works with 2, 3, or 4 months. Strengths &amp; Areas for Improvement auto-generate from the pasted scores and remain editable before printing.
+    <!-- 3. Filter & Actions Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter by Class</label>
+          <select id="filterClass" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] min-w-[140px]">
+            <option value="ALL">All Classes</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter by Student</label>
+          <select id="filterStudent" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] min-w-[190px]">
+            <option value="ALL">All Students</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="showingCount" class="text-xs font-semibold text-slate-500">Showing 0 reports</span>
+        <span class="text-xs bg-blue-50 text-[#1e3a5f] px-3 py-1.5 rounded-lg font-medium border border-blue-100">
+          Tip: Feedback boxes are click-to-edit before printing
+        </span>
+      </div>
     </div>
   </div>
-</div>
 
-<div id="reports-container"></div>
-
-<script>
-  const MONTHS = ["Sep", "Oct", "Nov", "Dec"];
-  let currentMonth = "Sep";
-  const monthData = { Sep: "", Oct: "", Nov: "", Dec: "" };
-
-  // Default Date Prepared to today in "Month DD, YYYY" format
-  document.getElementById("datePrepared").value = new Date().toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric"
-  });
-
-  function switchTab(month) {
-    saveCurrentTab();
-    currentMonth = month;
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.month === month);
-    });
-    document.getElementById("pasteArea").value = monthData[month] || "";
-  }
-
-  function saveCurrentTab() {
-    monthData[currentMonth] = document.getElementById("pasteArea").value;
-  }
-
-  function clearAll() {
-    MONTHS.forEach(m => (monthData[m] = ""));
-    document.getElementById("pasteArea").value = "";
-    document.getElementById("reports-container").innerHTML = "";
-    document.getElementById("classFilter").innerHTML = '<option value="ALL">All Classes</option>';
-  }
-
-  function parseNum(val) {
-    if (val === undefined || val === null) return null;
-    const cleaned = String(val).replace(/[%\s,]/g, "");
-    if (cleaned === "" || cleaned === "-" || cleaned.toUpperCase() === "N/A") return null;
-    const n = parseFloat(cleaned);
-    return Number.isFinite(n) ? n : null;
-  }
-
-  function avg(arr) {
-    const valid = arr.filter(v => v !== null && Number.isFinite(v));
-    if (!valid.length) return null;
-    return valid.reduce((a, b) => a + b, 0) / valid.length;
-  }
-
-  function fmt(v) {
-    return v === null || !Number.isFinite(v) ? "—" : v.toFixed(1);
-  }
-
-  function buildFeedback(metrics, periodVals) {
-    const { quiz, test, cp, sbwb, period } = metrics;
-    const strengths = [];
-    const weaknesses = [];
-
-    const validPeriod = periodVals.filter(v => v !== null && Number.isFinite(v));
-    if (validPeriod.length >= 2) {
-      const diff = validPeriod[validPeriod.length - 1] - validPeriod[0];
-      if (diff >= 3) strengths.push("Steady score improvement across months.");
-      if (diff <= -3) weaknesses.push("Overall score dropped across months.");
-    }
-
-    if (quiz !== null && quiz >= 85) strengths.push("Strong quiz scores.");
-    else if (quiz !== null && quiz < 75) weaknesses.push("Needs more quiz practice.");
-
-    if (test !== null && test >= 85) strengths.push("Good unit test results.");
-    else if (test !== null && test < 75) weaknesses.push("Needs review for unit tests.");
-
-    if (cp !== null && cp >= 80) strengths.push("Active in class participation.");
-    else if (cp !== null && cp < 70) weaknesses.push("Participate more in class.");
-
-    if (sbwb !== null && sbwb >= 90) strengths.push("Consistent book checks.");
-    else if (sbwb !== null && sbwb < 80) weaknesses.push("Keep up with SB/WB checks.");
-
-    if (period !== null && period >= 85 && strengths.length === 0) {
-      strengths.push("Solid overall performance.");
-    }
-    if (period !== null && period < 75 && weaknesses.length === 0) {
-      weaknesses.push("Focus on raising overall scores.");
-    }
-
-    return {
-      strengthsText: strengths.length ? strengths.join(" ") : "Steady effort in class.",
-      weaknessesText: weaknesses.length ? weaknesses.join(" ") : "No major issues noted."
-    };
-  }
-
-  function loadSampleData() {
-    document.getElementById("teacherName").value = "Thomas S. Starok";
-    document.getElementById("hasHwCols").checked = false;
-    monthData.Sep =
-      "106\t1\tSherlock\t90\t80\t70\t90\t82.5\t71\t60\t\t\t\t60\t100\t79.5\tB\n" +
-      "106\t8\tRay\t100\t90\t90\t80\t90\t71\t60\t\t\t\t60\t100\t81.2\tA\n" +
-      "107\t11\tRay\t85\t80\t75\t80\t80\t76\t70\t\t\t\t70\t95\t78.8\tB";
-    monthData.Oct =
-      "106\t1\tSherlock\t94\t88\t82\t90\t88.5\t82\t75\t\t\t\t75\t100\t85.2\tA\n" +
-      "106\t8\tRay\t95\t92\t88\t90\t91.2\t80\t70\t\t\t\t70\t100\t85.4\tA\n" +
-      "107\t11\tRay\t80\t72\t70\t76\t74.5\t72\t65\t\t\t\t65\t75\t73.1\tC";
-    monthData.Nov = "";
-    monthData.Dec = "";
-    document.getElementById("pasteArea").value = monthData[currentMonth];
-    generateReports();
-  }
-
-  function makeSvgLineChart(title, points, color) {
-    const w = 310, h = 128;
-    const padL = 32, padR = 16, padT = 18, padB = 26;
-    const plotW = w - padL - padR;
-    const plotH = h - padT - padB;
-
-    const valid = points.filter(p => p.value !== null && Number.isFinite(p.value));
-    let gridLines = "";
-    [0, 25, 50, 75, 100].forEach(tick => {
-      const y = padT + plotH - (tick / 100) * plotH;
-      gridLines += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
-      gridLines += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9" fill="#64748b">${tick}</text>`;
-    });
-
-    const n = points.length;
-    const getX = i => (n === 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW);
-    const getY = val => padT + plotH - (Math.max(0, Math.min(100, val)) / 100) * plotH;
-
-    let xLabels = "";
-    points.forEach((p, i) => {
-      xLabels += `<text x="${getX(i)}" y="${h - 8}" text-anchor="middle" font-size="10" fill="#475569">${p.label}</text>`;
-    });
-
-    let pathD = "";
-    let dots = "";
-    valid.forEach(p => {
-      const i = points.indexOf(p);
-      const x = getX(i);
-      const y = getY(p.value);
-      pathD += pathD === "" ? `M ${x} ${y}` : ` L ${x} ${y}`;
-      dots += `<circle cx="${x}" cy="${y}" r="3.5" fill="${color}" stroke="#fff" stroke-width="1.2"/>`;
-      dots += `<text x="${x}" y="${Math.max(10, y - 6)}" text-anchor="middle" font-size="9" font-weight="700" fill="${color}">${p.value.toFixed(0)}</text>`;
-    });
-
-    const polyline = valid.length >= 2
-      ? `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
-      : "";
-
-    return `
-      <div class="chart-box">
-        <div class="chart-title">${title}</div>
-        <svg viewBox="0 0 ${w} ${h}" width="100%" height="128" xmlns="http://www.w3.org/2000/svg">
-          ${gridLines}
-          ${xLabels}
-          ${polyline}
-          ${dots}
-        </svg>
+  <!-- ===================== PRINTABLE A4 REPORT PAGES ===================== -->
+  <div class="report-preview-scroll">
+    <div id="reportsContainer" class="py-2">
+      <!-- Empty state shown when no data is loaded -->
+      <div class="no-print max-w-xl mx-auto bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center my-6">
+        <p class="text-lg font-bold text-slate-800">No student data pasted yet</p>
+        <p class="text-sm text-slate-500 mt-1.5">Click <strong>"Load Sample Data"</strong> above to preview the exact A4 layout, or paste your Google Sheets rows into any month tab.</p>
       </div>
-    `;
-  }
+    </div>
+  </div>
 
-  function generateReports() {
-    saveCurrentTab();
-    const hasHwCols = document.getElementById("hasHwCols").checked;
-    const teacherName = document.getElementById("teacherName").value.trim() || "—";
-    const termLabel = document.getElementById("termLabel").value.trim() || "Progress Report";
-    const datePrepared = document.getElementById("datePrepared").value.trim() || new Date().toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric"
-    });
+  <script>
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const MONTHS = ['Sep', 'Oct', 'Nov', 'Dec'];
+    let activeMonth = 'Sep';
 
-    const students = new Map();
-    const activeMonths = [];
+    // Raw tab-separated text per month
+    const monthRawData = {
+      Sep: '',
+      Oct: '',
+      Nov: '',
+      Dec: ''
+    };
 
-    MONTHS.forEach(month => {
-      const raw = (monthData[month] || "").trim();
-      if (!raw) return;
-      activeMonths.push(month);
+    // Parsed student records keyed by `${classNo}__${studentName.toLowerCase()}`
+    let mergedStudents = [];
 
-      raw.split(/\r?\n/).forEach(line => {
-        if (!line.trim()) return;
-        const cols = line.split("\t").map(c => c.trim());
-        if (cols.length < 10) return;
+    // Category definitions matching Ger-Jyh Senior High gradebook columns
+    const CATEGORIES = [
+      { key: 'quiz', label: 'Quiz', shortLabel: 'Quiz' },
+      { key: 'unitTest', label: 'Unit Test', shortLabel: 'Unit Test' },
+      { key: 'cp', label: 'Class Participation', shortLabel: 'Class Part.' },
+      { key: 'hw', label: 'Homework', shortLabel: 'Homework' },
+      { key: 'sbwb', label: 'Student / Workbook', shortLabel: 'SB/WB' }
+    ];
 
-        const classNo = cols[0];
-        const studentNo = cols[1];
-        const name = cols[2];
-        if (!name) return;
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+    function parseNum(val) {
+      if (val === undefined || val === null) return null;
+      const cleaned = String(val).replace(/[%$,\s]/g, '').trim();
+      if (cleaned === '' || isNaN(cleaned)) return null;
+      return parseFloat(cleaned);
+    }
 
-        const key = `${classNo}__${name.toLowerCase()}`;
-        if (!students.has(key)) {
-          students.set(key, { classNo, studentNo, name, months: {} });
+    function avg(arr) {
+      const valid = arr.filter(v => v !== null && !isNaN(v));
+      if (!valid.length) return null;
+      return valid.reduce((a, b) => a + b, 0) / valid.length;
+    }
+
+    function formatScore(val) {
+      if (val === null || isNaN(val)) return '—';
+      return Number.isInteger(val) ? String(val) : val.toFixed(1);
+    }
+
+    function scoreToGrade(score) {
+      if (score === null || isNaN(score)) return '';
+      if (score >= 90) return 'A+';
+      if (score >= 85) return 'A';
+      if (score >= 80) return 'A-';
+      if (score >= 75) return 'B';
+      if (score >= 70) return 'B-';
+      if (score >= 65) return 'C';
+      if (score >= 60) return 'D';
+      return 'F';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Parse a single month's TSV string from Google Sheets (A3:T29)
+    function parseMonthTSV(tsvText) {
+      const rows = [];
+      if (!tsvText || !tsvText.trim()) return rows;
+
+      const lines = tsvText.split(/\r?\n/);
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const cols = line.split('\t');
+        if (cols.length < 3) continue;
+
+        const classNo = (cols[0] || '').trim();
+        const studentNo = (cols[1] || '').trim();
+        const studentName = (cols[2] || '').trim();
+
+        // Skip accidental header rows or banner rows
+        const lowerClass = classNo.toLowerCase();
+        const lowerName = studentName.toLowerCase();
+        if (
+          !studentName ||
+          lowerClass.includes('class') ||
+          lowerClass.includes('student info') ||
+          lowerName.includes('student name') ||
+          lowerName === 'name'
+        ) {
+          continue;
         }
 
-        const quizAvg = parseNum(cols[7]);
+        // Extract Quiz 1-4 (D-G -> 3-6) and Quiz Avg (H -> 7)
+        const quizRaw = [parseNum(cols[3]), parseNum(cols[4]), parseNum(cols[5]), parseNum(cols[6])];
+        const quizAvg = parseNum(cols[7]) !== null ? parseNum(cols[7]) : avg(quizRaw);
+
+        // Extract Unit Test 1 (I -> 8)
         const unitTest = parseNum(cols[8]);
-        const cpAvg = parseNum(cols[13]);
-        const sbwb = parseNum(hasHwCols ? cols[17] : cols[14]);
-        const periodScore = parseNum(hasHwCols ? cols[18] : cols[15]);
-        const grade = (hasHwCols ? cols[19] : cols[16]) || "";
 
-        students.get(key).months[month] = { quizAvg, unitTest, cpAvg, sbwb, periodScore, grade };
+        // Extract CP 1-4 (J-M -> 9-12) and CP Avg (N -> 13)
+        const cpRaw = [parseNum(cols[9]), parseNum(cols[10]), parseNum(cols[11]), parseNum(cols[12])];
+        const cpAvg = parseNum(cols[13]) !== null ? parseNum(cols[13]) : avg(cpRaw);
+
+        // Extract HW 1-2 (O-P -> 14-15) and HW Avg (Q -> 16)
+        const hwRaw = [parseNum(cols[14]), parseNum(cols[15])];
+        const hwAvg = parseNum(cols[16]) !== null ? parseNum(cols[16]) : avg(hwRaw);
+
+        // Extract SB/WB Check 1 (R -> 17)
+        const sbwb = parseNum(cols[17]);
+
+        // Extract Period Score % (S -> 18) and Grade (T -> 19)
+        const periodScore = parseNum(cols[18]);
+        const grade = (cols[19] || '').trim() || scoreToGrade(periodScore);
+
+        rows.push({
+          classNo,
+          studentNo,
+          studentName,
+          quiz: quizAvg,
+          unitTest,
+          cp: cpAvg,
+          hw: hwAvg,
+          sbwb,
+          periodScore,
+          grade
+        });
+      }
+      return rows;
+    }
+
+    // Merge all 4 months by Class No. + Student Name
+    function rebuildMergedData() {
+      const map = new Map();
+      const monthCounts = {};
+
+      for (const m of MONTHS) {
+        const parsed = parseMonthTSV(monthRawData[m]);
+        monthCounts[m] = parsed.length;
+
+        for (const r of parsed) {
+          const key = `${r.classNo}__${r.studentName.toLowerCase()}`;
+          if (!map.has(key)) {
+            map.set(key, {
+              key,
+              classNo: r.classNo,
+              studentNo: r.studentNo,
+              studentName: r.studentName,
+              months: {}
+            });
+          }
+          const stu = map.get(key);
+          if (!stu.studentNo && r.studentNo) stu.studentNo = r.studentNo;
+          stu.months[m] = r;
+        }
+      }
+
+      // Sort by Class No. then Student No. (numeric when possible)
+      mergedStudents = Array.from(map.values()).sort((a, b) => {
+        if (a.classNo !== b.classNo) return a.classNo.localeCompare(b.classNo, undefined, { numeric: true });
+        return (parseInt(a.studentNo, 10) || 999) - (parseInt(b.studentNo, 10) || 999);
       });
-    });
 
-    const classes = Array.from(new Set(Array.from(students.values()).map(s => s.classNo))).sort();
-    const filterEl = document.getElementById("classFilter");
-    const prevFilter = filterEl.value;
-    filterEl.innerHTML = '<option value="ALL">All Classes</option>' +
-      classes.map(c => `<option value="${c}">Class ${c}</option>`).join("");
-    filterEl.value = classes.includes(prevFilter) ? prevFilter : "ALL";
-    const selectedClass = filterEl.value;
+      renderMonthTabs(monthCounts);
+      updateFilters();
+      document.getElementById('parseStatusMsg').textContent =
+        `${mergedStudents.length} student${mergedStudents.length === 1 ? '' : 's'} merged across ${MONTHS.filter(m => monthCounts[m] > 0).length} month${MONTHS.filter(m => monthCounts[m] > 0).length === 1 ? '' : 's'}`;
+      renderReports();
+    }
 
-    const container = document.getElementById("reports-container");
-    container.innerHTML = "";
+    // =========================================================================
+    // UI Controls Rendering
+    // =========================================================================
+    function renderMonthTabs(counts = {}) {
+      const container = document.getElementById('monthTabs');
+      container.innerHTML = '';
 
-    const sortedStudents = Array.from(students.values())
-      .filter(s => selectedClass === "ALL" || s.classNo === selectedClass)
-      .sort((a, b) => a.classNo.localeCompare(b.classNo) || (parseInt(a.studentNo) || 0) - (parseInt(b.studentNo) || 0));
+      for (const m of MONTHS) {
+        const count = counts[m] || 0;
+        const isActive = m === activeMonth;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 cursor-pointer border ${
+          isActive
+            ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-sm'
+            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+        }`;
+        btn.innerHTML = `
+          <span>${m}</span>
+          <span class="text-[11px] px-1.5 py-0.5 rounded-md font-bold ${
+            isActive
+              ? 'bg-white/20 text-white'
+              : count > 0
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-slate-200 text-slate-600'
+          }">${count}</span>
+        `;
+        btn.addEventListener('click', () => {
+          activeMonth = m;
+          document.getElementById('monthTextarea').value = monthRawData[m];
+          renderMonthTabs(counts);
+        });
+        container.appendChild(btn);
+      }
+    }
 
-    sortedStudents.forEach(student => {
-      const mList = activeMonths.length ? activeMonths : ["Sep"];
-      const periodVals = mList.map(m => student.months[m]?.periodScore ?? null);
-      const quizVals = mList.map(m => student.months[m]?.quizAvg ?? null);
-      const testVals = mList.map(m => student.months[m]?.unitTest ?? null);
-      const cpVals = mList.map(m => student.months[m]?.cpAvg ?? null);
-      const sbwbVals = mList.map(m => student.months[m]?.sbwb ?? null);
+    function updateFilters() {
+      const classSelect = document.getElementById('filterClass');
+      const studentSelect = document.getElementById('filterStudent');
 
-      const overallPeriod = avg(periodVals);
-      const overallQuiz = avg(quizVals);
-      const overallTest = avg(testVals);
-      const overallCp = avg(cpVals);
-      const overallSbwb = avg(sbwbVals);
+      const prevClass = classSelect.value;
+      const prevStudent = studentSelect.value;
 
-      const { strengthsText, weaknessesText } = buildFeedback(
-        { quiz: overallQuiz, test: overallTest, cp: overallCp, sbwb: overallSbwb, period: overallPeriod },
-        periodVals
+      const classes = Array.from(new Set(mergedStudents.map(s => s.classNo))).sort((a, b) =>
+        a.localeCompare(b, undefined, { numeric: true })
       );
 
-      const tableRows = mList.map(m => {
-        const d = student.months[m] || {};
+      classSelect.innerHTML = `<option value="ALL">All Classes (${classes.length})</option>` +
+        classes.map(c => `<option value="${escapeHtml(c)}">Class ${escapeHtml(c)}</option>`).join('');
+      if (classes.includes(prevClass)) classSelect.value = prevClass;
+
+      const activeClass = classSelect.value;
+      const filteredForDropdown = activeClass === 'ALL'
+        ? mergedStudents
+        : mergedStudents.filter(s => s.classNo === activeClass);
+
+      studentSelect.innerHTML = `<option value="ALL">All Students (${filteredForDropdown.length})</option>` +
+        filteredForDropdown.map(s => `<option value="${escapeHtml(s.key)}">${escapeHtml(s.classNo)} - #${escapeHtml(s.studentNo)} ${escapeHtml(s.studentName)}</option>`).join('');
+      if (filteredForDropdown.some(s => s.key === prevStudent)) studentSelect.value = prevStudent;
+    }
+
+    // =========================================================================
+    // Inline SVG Line Chart Generator (Crisp PDF Rendering, Zero Dependencies)
+    // =========================================================================
+    function createSVGLineChart(categoryTitle, valuesByMonth) {
+      const W = 280;
+      const H = 148;
+      const padLeft = 28;
+      const padRight = 18;
+      const padTop = 26;
+      const padBottom = 26;
+      const chartW = W - padLeft - padRight;
+      const chartH = H - padTop - padBottom;
+
+      const xForIndex = (i) => padLeft + (chartW / (MONTHS.length - 1)) * i;
+      const yForScore = (val) => {
+        const clamped = Math.max(0, Math.min(100, val));
+        return padTop + chartH - (clamped / 100) * chartH;
+      };
+
+      // Subtle horizontal gridlines at 0, 25, 50, 75, 100
+      const ticks = [0, 25, 50, 75, 100];
+      const gridLines = ticks.map(t => {
+        const y = yForScore(t);
         return `
-          <tr>
-            <td><strong>${m}</strong></td>
-            <td>${fmt(d.quizAvg ?? null)}</td>
-            <td>${fmt(d.unitTest ?? null)}</td>
-            <td>${fmt(d.cpAvg ?? null)}</td>
-            <td>${fmt(d.sbwb ?? null)}</td>
-            <td><strong>${fmt(d.periodScore ?? null)}</strong></td>
-            <td>${d.grade || "—"}</td>
-          </tr>
+          <line x1="${padLeft}" y1="${y}" x2="${W - padRight}" y2="${y}" stroke="${t === 0 ? '#cbd5e1' : '#e2e8f0'}" stroke-width="0.9" />
+          <text x="${padLeft - 6}" y="${y + 3}" text-anchor="end" font-size="8.5" fill="#64748b" font-weight="500">${t}</text>
         `;
-      }).join("");
+      }).join('');
 
-      const page = document.createElement("div");
-      page.className = "report-page";
-      page.innerHTML = `
-        <div>
-          <div class="report-header">
-            <div>
-              <div class="school-title">Ger-Jyh Senior High School</div>
-              <div class="school-subtitle">English Department • Student Progress Report</div>
-            </div>
-            <div class="report-meta">
-              <div><strong>Teacher:</strong> ${teacherName}</div>
-              <div><strong>Period:</strong> ${termLabel}</div>
-              <div><strong>Date Prepared:</strong> ${datePrepared}</div>
-            </div>
-          </div>
+      // X-axis month labels
+      const xLabels = MONTHS.map((m, i) => `
+        <text x="${xForIndex(i)}" y="${H - 8}" text-anchor="middle" font-size="9.5" fill="#334155" font-weight="600">${m}</text>
+      `).join('');
 
-          <div class="student-banner">
-            <div>
-              <div class="name">${student.name}</div>
-              <div class="info">Class: <strong>${student.classNo}</strong> &nbsp;|&nbsp; Student No.: <strong>${student.studentNo || "—"}</strong></div>
-            </div>
-            <div class="info">Overall Period Average: <strong style="color:#1b365d; font-size:15px;">${fmt(overallPeriod)}%</strong></div>
-          </div>
+      // Build polyline path for non-null data points
+      const pts = [];
+      MONTHS.forEach((m, i) => {
+        const v = valuesByMonth[m];
+        if (v !== null && v !== undefined && !isNaN(v)) {
+          pts.push({ x: xForIndex(i), y: yForScore(v), val: v, month: m });
+        }
+      });
 
-          <div class="kpi-grid">
-            <div class="kpi-card">
-              <div class="kpi-label">Period Score</div>
-              <div class="kpi-value">${fmt(overallPeriod)}</div>
-              <div class="kpi-sub">Overall Avg (%)</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Quiz Avg</div>
-              <div class="kpi-value">${fmt(overallQuiz)}</div>
-              <div class="kpi-sub">Avg Across Months</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Unit Test</div>
-              <div class="kpi-value">${fmt(overallTest)}</div>
-              <div class="kpi-sub">Avg Across Months</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">CP Avg</div>
-              <div class="kpi-value">${fmt(overallCp)}</div>
-              <div class="kpi-sub">Class Participation</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">SB/WB Check</div>
-              <div class="kpi-value">${fmt(overallSbwb)}</div>
-              <div class="kpi-sub">Book Completion</div>
-            </div>
-          </div>
+      const linePath = pts.length >= 2
+        ? `<path d="${pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="#1e3a5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />`
+        : '';
 
-          <div class="charts-grid">
-            ${makeSvgLineChart("Period Score (%) Trend", mList.map((m, i) => ({ label: m, value: periodVals[i] })), "#1b365d")}
-            ${makeSvgLineChart("Quiz Average Trend", mList.map((m, i) => ({ label: m, value: quizVals[i] })), "#2b6cb0")}
-            ${makeSvgLineChart("Unit Test Trend", mList.map((m, i) => ({ label: m, value: testVals[i] })), "#2f855a")}
-            ${makeSvgLineChart("Class Participation (CP) Trend", mList.map((m, i) => ({ label: m, value: cpVals[i] })), "#b7791f")}
-          </div>
+      const areaPath = pts.length >= 2
+        ? `<path d="${pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')} L ${pts[pts.length - 1].x.toFixed(1)} ${yForScore(0).toFixed(1)} L ${pts[0].x.toFixed(1)} ${yForScore(0).toFixed(1)} Z" fill="#1e3a5f" fill-opacity="0.06" />`
+        : '';
 
-          <table class="summary-table">
-            <thead>
-              <tr>
-                <th>Month</th>
-                <th>Quiz Avg</th>
-                <th>Unit Test</th>
-                <th>CP Avg</th>
-                <th>SB/WB Check</th>
-                <th>Period Score (%)</th>
-                <th>Grade</th>
-              </tr>
-            </thead>
-            <tbody>${tableRows}</tbody>
-          </table>
+      const markers = pts.map(p => {
+        const labelY = p.y < padTop + 14 ? p.y + 14 : p.y - 8;
+        return `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="#1e3a5f" stroke="#ffffff" stroke-width="1.3" />
+          <text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">${formatScore(p.val)}</text>
+        `;
+      }).join('');
 
-          <div class="feedback-grid">
-            <div class="feedback-box">
-              <h4>Strengths</h4>
-              <div class="feedback-editable" contenteditable="true">${strengthsText}</div>
-            </div>
-            <div class="feedback-box">
-              <h4>Areas for Improvement</h4>
-              <div class="feedback-editable" contenteditable="true">${weaknessesText}</div>
-            </div>
-          </div>
-        </div>
+      const noDataMsg = pts.length === 0
+        ? `<text x="${W / 2}" y="${padTop + chartH / 2}" text-anchor="middle" font-size="10" fill="#94a3b8" font-weight="500">No scores recorded</text>`
+        : '';
 
-        <div class="report-footer">
-          <div class="footer-col">
-            <div class="footer-top-text"></div>
-            <div class="footer-line"></div>
-            <div class="footer-label">Teacher Signature</div>
+      return `
+        <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px 4px 10px; background: #ffffff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+            <span style="font-size:11px; font-weight:700; color:#1e3a5f; text-transform:uppercase; letter-spacing:0.03em;">${escapeHtml(categoryTitle)}</span>
+            <span style="font-size:9px; color:#64748b; font-weight:500;">0–100 Scale</span>
           </div>
-          <div class="footer-col">
-            <div class="footer-top-text">${datePrepared}</div>
-            <div class="footer-line"></div>
-            <div class="footer-label">Date Prepared</div>
-          </div>
-          <div class="footer-col">
-            <div class="footer-top-text"></div>
-            <div class="footer-line"></div>
-            <div class="footer-label">Parent / Guardian Signature</div>
-          </div>
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;">
+            ${gridLines}
+            ${areaPath}
+            ${linePath}
+            ${markers}
+            ${noDataMsg}
+            ${xLabels}
+          </svg>
         </div>
       `;
-      container.appendChild(page);
+    }
+
+    // =========================================================================
+    // Auto-Generated Simplified Strengths & Weaknesses Feedback
+    // =========================================================================
+    function generateFeedback(catAverages) {
+      const entries = CATEGORIES
+        .map(c => ({ label: c.label, score: catAverages[c.key] }))
+        .filter(e => e.score !== null && !isNaN(e.score))
+        .sort((a, b) => b.score - a.score);
+
+      if (!entries.length) {
+        return {
+          strengths: 'Consistent effort across class activities. (Click to edit)',
+          weaknesses: 'Continue building strong study habits for upcoming assessments. (Click to edit)'
+        };
+      }
+
+      // Strengths: categories >= 85, or top 2 if fewer qualify
+      let strongList = entries.filter(e => e.score >= 85);
+      if (strongList.length === 0) strongList = entries.slice(0, Math.min(2, entries.length));
+      const strengthsText = strongList
+        .map(e => `${e.label} (${formatScore(e.score)}%) — strong and consistent performance.`)
+        .join(' ');
+
+      // Weaknesses: categories < 75, or lowest 1–2 categories if all are high
+      let weakList = entries.filter(e => e.score < 75).reverse();
+      if (weakList.length === 0) {
+        const lowest = entries[entries.length - 1];
+        const weaknessesText = lowest.score >= 90
+          ? `Excellent overall mastery. Keep maintaining this high standard in ${lowest.label} (${formatScore(lowest.score)}%).`
+          : `Focus on slightly boosting ${lowest.label} (${formatScore(lowest.score)}%) for even stronger consistency.`;
+        return { strengths: strengthsText, weaknesses: weaknessesText };
+      }
+
+      const weaknessesText = weakList
+        .map(e => `${e.label} (${formatScore(e.score)}%) — needs more regular review and preparation.`)
+        .join(' ');
+
+      return { strengths: strengthsText, weaknesses: weaknessesText };
+    }
+
+    // =========================================================================
+    // Render A4 Report Pages
+    // =========================================================================
+    function renderReports() {
+      const container = document.getElementById('reportsContainer');
+      const schoolName = document.getElementById('cfgSchool').value.trim() || 'GER-JYH SENIOR HIGH - ENGLISH DEPARTMENT';
+      const reportTitle = document.getElementById('cfgTitle').value.trim() || 'END-OF-SEMESTER PROGRESS REPORT';
+      const semester = document.getElementById('cfgSemester').value.trim() || 'Fall Semester 2026';
+      const teacherName = document.getElementById('cfgTeacher').value.trim() || 'Thomas S. Starok';
+      const datePrepared = document.getElementById('cfgDate').value.trim() || 'December 25, 2026';
+
+      const selectedClass = document.getElementById('filterClass').value;
+      const selectedStudent = document.getElementById('filterStudent').value;
+
+      let list = mergedStudents;
+      if (selectedClass !== 'ALL') list = list.filter(s => s.classNo === selectedClass);
+      if (selectedStudent !== 'ALL') list = list.filter(s => s.key === selectedStudent);
+
+      document.getElementById('showingCount').textContent = `Showing ${list.length} report${list.length === 1 ? '' : 's'}`;
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="no-print max-w-xl mx-auto bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center my-6">
+            <p class="text-lg font-bold text-slate-800">No student data to display</p>
+            <p class="text-sm text-slate-500 mt-1.5">Click <strong>"Load Sample Data"</strong> above to preview the exact A4 layout, or paste your Google Sheets rows into any month tab.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const pagesHtml = list.map(stu => {
+        // Compute monthly series and overall averages
+        const catSeries = {};
+        const catAverages = {};
+        for (const c of CATEGORIES) {
+          catSeries[c.key] = {};
+          const vals = [];
+          for (const m of MONTHS) {
+            const v = stu.months[m] ? stu.months[m][c.key] : null;
+            catSeries[c.key][m] = v;
+            if (v !== null && !isNaN(v)) vals.push(v);
+          }
+          catAverages[c.key] = avg(vals);
+        }
+
+        // Period Score % average across available months
+        const periodScores = MONTHS.map(m => (stu.months[m] ? stu.months[m].periodScore : null)).filter(v => v !== null && !isNaN(v));
+        const finalScore = periodScores.length ? avg(periodScores) : avg(Object.values(catAverages));
+        const finalGrade = scoreToGrade(finalScore);
+
+        // Compute simple trend (last available month minus first available month)
+        let trendText = '';
+        if (periodScores.length >= 2) {
+          const diff = periodScores[periodScores.length - 1] - periodScores[0];
+          const sign = diff > 0 ? '+' : '';
+          trendText = `${sign}${diff.toFixed(1)} trend`;
+        }
+
+        const feedback = generateFeedback(catAverages);
+
+        // Build 6 KPI Cards
+        const kpiCardsHtml = CATEGORIES.map(c => {
+          const val = catAverages[c.key];
+          const g = scoreToGrade(val);
+          return `
+            <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 8px; text-align: center; background: #ffffff;">
+              <div style="font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; min-height: 22px; display:flex; align-items:center; justify-content:center; line-height:1.15;">
+                ${escapeHtml(c.label)}
+              </div>
+              <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 2px; line-height: 1.1;">
+                ${formatScore(val)}${val !== null ? '<span style="font-size:11px; font-weight:600; color:#64748b;">%</span>' : ''}
+              </div>
+              <div style="font-size: 9px; font-weight: 600; color: #1e3a5f; margin-top: 3px;">
+                ${g ? `Grade: ${g}` : '—'}
+              </div>
+            </div>
+          `;
+        }).join('') + `
+          <div style="border: 2px solid #1e3a5f; border-radius: 8px; padding: 8px 8px; text-align: center; background: #eff6ff;">
+            <div style="font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #1e3a5f; min-height: 22px; display:flex; align-items:center; justify-content:center; line-height:1.15;">
+              Final Score
+            </div>
+            <div style="font-size: 21px; font-weight: 800; color: #1e3a5f; margin-top: 2px; line-height: 1.1;">
+              ${formatScore(finalScore)}${finalScore !== null ? '<span style="font-size:11px; font-weight:700;">%</span>' : ''}
+            </div>
+            <div style="font-size: 9px; font-weight: 700; color: #1e3a5f; margin-top: 3px;">
+              ${finalGrade ? `Grade: ${finalGrade}` : '—'}${trendText ? ` • ${trendText}` : ''}
+            </div>
+          </div>
+        `;
+
+        return `
+          <section class="report-page">
+            <!-- TOP SECTION -->
+            <div>
+              <!-- Official Header -->
+              <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom: 3px solid #1e3a5f; padding-bottom: 8px;">
+                <div>
+                  <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #1e3a5f; text-transform: uppercase;">
+                    ${escapeHtml(schoolName)}
+                  </div>
+                  <h2 style="font-size: 21px; font-weight: 800; color: #0f172a; margin: 2px 0 0 0; letter-spacing: -0.01em;">
+                    ${escapeHtml(reportTitle)}
+                  </h2>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size: 12px; font-weight: 700; color: #1e3a5f; background:#eff6ff; padding:4px 10px; border-radius:6px; border:1px solid #bfdbfe;">
+                    ${escapeHtml(semester)}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Student Metadata Strip -->
+              <div style="display:grid; grid-template-columns: 1.5fr 0.7fr 0.7fr 1.2fr; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 14px; margin-top: 10px;">
+                <div>
+                  <div style="font-size: 8.5px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em;">Student Name</div>
+                  <div style="font-size: 13.5px; font-weight: 800; color: #0f172a; margin-top: 1px;">${escapeHtml(stu.studentName)}</div>
+                </div>
+                <div>
+                  <div style="font-size: 8.5px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em;">Class</div>
+                  <div style="font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 1px;">${escapeHtml(stu.classNo)}</div>
+                </div>
+                <div>
+                  <div style="font-size: 8.5px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em;">Student No.</div>
+                  <div style="font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 1px;">${escapeHtml(stu.studentNo || '—')}</div>
+                </div>
+                <div>
+                  <div style="font-size: 8.5px; font-weight: 700; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em;">Teacher</div>
+                  <div style="font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 1px;">${escapeHtml(teacherName)}</div>
+                </div>
+              </div>
+
+              <!-- 6 At-a-Glance KPI Cards -->
+              <div style="margin-top: 14px;">
+                <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #1e3a5f; margin-bottom: 6px;">
+                  Semester Performance Summary
+                </div>
+                <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap: 8px;">
+                  ${kpiCardsHtml}
+                </div>
+              </div>
+
+              <!-- 5 Monthly Progress Line Charts (3 on top row, 2 on bottom row) -->
+              <div style="margin-top: 16px;">
+                <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #1e3a5f; margin-bottom: 6px;">
+                  Monthly Progress Charts
+                </div>
+                <!-- Row 1: 3 Charts -->
+                <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                  ${createSVGLineChart('Quiz', catSeries.quiz)}
+                  ${createSVGLineChart('Unit Test', catSeries.unitTest)}
+                  ${createSVGLineChart('Class Participation', catSeries.cp)}
+                </div>
+                <!-- Row 2: 2 Charts centered nicely -->
+                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; padding: 0 24px;">
+                  ${createSVGLineChart('Homework', catSeries.hw)}
+                  ${createSVGLineChart('Student / Workbook', catSeries.sbwb)}
+                </div>
+              </div>
+
+              <!-- Simplified Teacher Feedback -->
+              <div style="margin-top: 16px;">
+                <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #1e3a5f; margin-bottom: 6px;">
+                  Teacher Feedback
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                  <div style="border: 1px solid #cbd5e1; border-left: 4px solid #15803d; border-radius: 8px; padding: 10px 12px; background: #ffffff;">
+                    <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: #15803d; letter-spacing: 0.04em; margin-bottom: 4px;">
+                      Strengths
+                    </div>
+                    <div class="feedback-editable" contenteditable="true" style="font-size: 11px; line-height: 1.5; color: #1e293b; min-height: 60px; border-radius: 4px; padding: 2px;">
+                      ${escapeHtml(feedback.strengths)}
+                    </div>
+                  </div>
+                  <div style="border: 1px solid #cbd5e1; border-left: 4px solid #b45309; border-radius: 8px; padding: 10px 12px; background: #ffffff;">
+                    <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: #b45309; letter-spacing: 0.04em; margin-bottom: 4px;">
+                      Areas for Growth / Weaknesses
+                    </div>
+                    <div class="feedback-editable" contenteditable="true" style="font-size: 11px; line-height: 1.5; color: #1e293b; min-height: 60px; border-radius: 4px; padding: 2px;">
+                      ${escapeHtml(feedback.weaknesses)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SIGNATURE BLOCK (PINNED TO BOTTOM OF A4) -->
+            <div style="border-top: 1px solid #cbd5e1; padding-top: 16px; margin-top: 12px;">
+              <div style="display:grid; grid-template-columns: 1.2fr 0.9fr 1.2fr; gap: 18px; align-items: end; font-size: 10.5px; color: #334155;">
+                <div>
+                  <div style="border-bottom: 1.2px solid #0f172a; height: 22px;"></div>
+                  <div style="margin-top: 4px; font-weight: 600;">Teacher Signature</div>
+                </div>
+                <div style="text-align: center;">
+                  <div style="border-bottom: 1.2px solid #0f172a; height: 22px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:3px; font-weight:700; color:#0f172a;">
+                    ${escapeHtml(datePrepared)}
+                  </div>
+                  <div style="margin-top: 4px; font-weight: 600;">Date Prepared</div>
+                </div>
+                <div>
+                  <div style="border-bottom: 1.2px solid #0f172a; height: 22px;"></div>
+                  <div style="margin-top: 4px; font-weight: 600;">Parent / Guardian Signature</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      container.innerHTML = pagesHtml;
+    }
+
+    // =========================================================================
+    // Sample Data Matching Ger-Jyh Senior High A3:T29 Format
+    // =========================================================================
+    function loadSampleData() {
+      monthRawData.Sep = [
+        '106\t1\tSherlock\t90\t80\t70\t90\t82.5\t71\t60\t\t\t\t60\t100\t\t100\t100\t81.25\tA',
+        '106\t2\tHummer\t70\t20\t50\t60\t50\t55\t60\t\t\t\t60\t100\t\t100\t100\t70.75\tB',
+        '106\t5\tJames\t90\t100\t20\t60\t67.5\t93\t80\t\t\t\t80\t100\t\t100\t100\t87.75\tA',
+        '107\t1\tJasper\t100\t100\t80\t90\t92.5\t81\t60\t\t\t\t60\t100\t\t100\t100\t85.75\tA'
+      ].join('\n');
+
+      monthRawData.Oct = [
+        '106\t1\tSherlock\t88\t85\t80\t92\t86.25\t76\t70\t\t\t\t70\t100\t\t100\t95\t84.5\tA',
+        '106\t2\tHummer\t65\t45\t60\t65\t58.75\t62\t65\t\t\t\t65\t90\t\t90\t95\t72.25\tB-',
+        '106\t5\tJames\t85\t95\t60\t75\t78.75\t90\t85\t\t\t\t85\t100\t\t100\t100\t89.5\tA',
+        '107\t1\tJasper\t95\t95\t85\t95\t92.5\t86\t70\t\t\t\t70\t100\t\t100\t100\t88.25\tA'
+      ].join('\n');
+
+      monthRawData.Nov = [
+        '106\t1\tSherlock\t92\t88\t85\t95\t90\t81\t78\t\t\t\t78\t100\t\t100\t100\t88.5\tA',
+        '106\t2\tHummer\t72\t55\t65\t70\t65.5\t68\t70\t\t\t\t70\t95\t\t95\t95\t75.75\tB',
+        '106\t5\tJames\t90\t95\t78\t85\t87\t94\t88\t\t\t\t88\t100\t\t100\t100\t92.5\tA+',
+        '107\t1\tJasper\t98\t95\t90\t92\t93.75\t89\t78\t\t\t\t78\t100\t\t100\t100\t90.5\tA+'
+      ].join('\n');
+
+      monthRawData.Dec = [
+        '106\t1\tSherlock\t95\t90\t88\t95\t92\t84\t82\t\t\t\t82\t100\t\t100\t100\t90.25\tA+',
+        '106\t2\tHummer\t75\t62\t70\t72\t69.75\t71\t75\t\t\t\t75\t100\t\t100\t100\t79.25\tB',
+        '106\t5\tJames\t92\t98\t84\t90\t91\t95\t90\t\t\t\t90\t100\t\t100\t100\t94.25\tA+',
+        '107\t1\tJasper\t100\t96\t92\t95\t95.75\t91\t82\t\t\t\t82\t100\t\t100\t100\t92.75\tA+'
+      ].join('\n');
+
+      document.getElementById('monthTextarea').value = monthRawData[activeMonth];
+      rebuildMergedData();
+    }
+
+    // =========================================================================
+    // Event Listeners
+    // =========================================================================
+    document.getElementById('monthTextarea').addEventListener('input', (e) => {
+      monthRawData[activeMonth] = e.target.value;
+      rebuildMergedData();
     });
-  }
-</script>
+
+    ['cfgSchool', 'cfgTitle', 'cfgSemester', 'cfgTeacher', 'cfgDate'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderReports);
+    });
+
+    document.getElementById('filterClass').addEventListener('change', () => {
+      updateFilters();
+      renderReports();
+    });
+
+    document.getElementById('filterStudent').addEventListener('change', renderReports);
+
+    document.getElementById('loadSampleBtn').addEventListener('click', loadSampleData);
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      for (const m of MONTHS) monthRawData[m] = '';
+      document.getElementById('monthTextarea').value = '';
+      rebuildMergedData();
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Initial render
+    renderMonthTabs({});
+  </script>
 </body>
 </html>
